@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer">
+  <meta name="keywords" content="styledit">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer</title>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="./static/css/interactive-slider.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+  <script src="./static/js/interactive-slider.js"></script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://itsnickchiu.github.io">Pin-Yen Chiu</a>,</span>
+            <span class="author-block">
+              <a href="https://jaywu109.github.io/">Dai-Jie Wu</a>,</span>
+            <span class="author-block">
+              <a href="#">Po-Hsun Chu</a>,</span>
+            <span class="author-block">
+              <a href="#">Chia-Hsuan Hsu</a>,</span>
+            <span class="author-block">
+              <a href="#">Hsiang-Chen Chiu</a>,</span>
+            <span class="author-block">
+              <a href="https://tom.ky/">Chih-Yu Wang</a>,</span>
+            <span class="author-block">
+              <a href="https://homepage.citi.sinica.edu.tw/pages/pullpull/index_en.html">Jun-Cheng Chen</a>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Research Center for Information Technology Innovation, Academia Sinica</span>
+          </div>
+
+          <div  class="is-size-5 publication-authors">
+            <span class="author-block"><b>FG 2026</b></span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2412.10785"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2412.10785"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <!-- Video Link. -->
+              <!-- <span class="link-block">
+                <a href=""
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-youtube"></i>
+                  </span>
+                  <span>Video</span>
+                </a>
+              </span> -->
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href="https://github.com/aiiu-lab/StyleDiT"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  </a>
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Slider Gallery Section -->
+<!-- <section class="interactive-slider-section">
+  <div class="container">
+    <div id="interactiveSliderGallery"></div>
+  </div>
+</section> -->
+
+<br><br>
+
+<!-- Teaser -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div>
+				<img src='static/images/teaser.jpg'>
+			</div>
+      <!-- <h2 class="subtitle has-text-centered">
+        <span class="dnerf">Text Slider</span> is a training-efficient method for continuous concept control that generalizes across diverse image and video synthesis frameworks without retraining, while greatly reducing training time and GPU memory usage, underscoring its lightweight and efficient design.
+      </h2> -->
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Kinship face synthesis is challenging due to the scarcity and low quality of available kinship data. 
+            Existing methods struggle to balance diversity and fidelity of generated faces while precisely controlling facial attributes such as age and gender. 
+            To address these issues, we propose the Style Latent Diffusion Transformer (StyleDiT), a novel framework that integrates the strengths of StyleGAN with the diffusion model to generate diverse and high-quality kinship faces. 
+            Our conditional diffusion model mainly focuses on modeling the complex kinship distribution to allow sampling a StyleGAN latent aligned with the kinship relationship of conditioning images. 
+            The final face is then synthesized through the pretrained StyleGAN generator. 
+            The design not only significantly reduces the training complexity but also guarantees the generation diversity and quality. 
+            To further enhance control, we introduce Relational Trait Guidance (RTG), which enables independent modulation of parental influence and fine-grained trade-offs between diversity and fidelity. 
+            Meanwhile, our framework also provides precise attribute control by leveraging the rich facial priors of StyleGAN. 
+            Furthermore, we extend the application to an insufficiently explored domain: partner face prediction, using a child’s image and one parent’s image within the same framework. 
+            Extensive experiments demonstrate that our StyleDiT striking the best balance between generating diverse and high-fidelity kinship faces over existing baseline methods.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- method -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Method</h2>
+        <h2 class="title is-4">Overview of the Proposed Text Slider</h2>
+
+        <p>
+          Text Slider injects and fine-tunes the low-rank parameters ∆θ within the pre-trained text encoder τθ(·) of a text-guided diffusion model using contrastive prompts 
+          (e.g., c_t: person, c_+: old person, and c_-: young person) derived from concept representations. 
+          This enables continuous control over visual attributes across diverse model architectures, supporting both image and video synthesis tasks.
+        </p>
+        <br>
+        <img src='./static/images/system-diagram.jpg' width="600" height="600">
+      </div>
+    </div>
+
+    <!-- Experiments -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Experiments</h2>
+        <h2 class="title is-4">Results on Text-to-Image Generation</h2>
+        <p>
+          Combining <a href="https://arxiv.org/abs/2307.01952">SD-XL</a> with Text Slider enables continuous attribute manipulation across diverse object categories, with controllable attribute intensity achieved by simply adjusting the inference-time scale.
+        </p>
+        <img width="100%", src='static/images/t2i.jpg'>
+
+        <br><br>
+        <h2 class="title is-4">Results on Text-to-Video Generation</h2>
+        <p>
+          Integrating <a href="https://animatediff.github.io/">AnimateDiff</a> with Text Slider enables fine-grained and continuous attribute control across diverse object categories, such as person, hair, car, style, and scene, while preserving structural consistency throughout the video. For each video, representative frames are sampled to illustrate the gradual progression of attribute intensity over time.
+        </p>
+        <img width="100%", src='static/images/t2v.jpg'>
+
+        <br><br>
+        <h2 class="title is-4">Results on Slider Composition</h2>
+        <p>
+          We demonstrate the composability of Text Slider in both text-to-image (left) and text-to-video (right) generation by sequentially manipulating different attributes. 
+          The proposed approach preserves structural consistency while enabling fine-grained control over the target concepts at each editing stage.
+        </p>
+        <img width="100%", src='static/images/compose.jpg'>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+
+      <!-- flux-sd3 -->
+      <div class="column">
+        <div class="content">
+          <h2 class="title is-3">Zero-shot Generalization to FLUX and SD-3</h2>
+          <p>
+            Text Slider can be directly applied to transformer-based diffusion models such as <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell">FLUX.1-schnell</a> and <a href="https://huggingface.co/stabilityai/stable-diffusion-3.5-medium">SD-3</a> without retraining, further demonstrating the strong generalizability of our method.
+          </p>
+          <img width="100%", src='static/images/flux-sd3.jpg'>
+        </div>
+      </div>
+
+      <!-- real image editing -->
+      <div class="column">
+        <h2 class="title is-3">Real Image Editing</h2>
+        <div class="columns is-centered">
+          <div class="column content">
+            <p>
+              By inverting real images with <a href="https://garibida.github.io/ReNoise-Inversion/">ReNoise</a> and applying our method, we achieve fine-grained attribute control on real images.
+            </p>
+            <img width="100%", src='static/images/real-image-edit.jpg'>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@inproceedings{chiu2026textslider,
+  title={Text Slider: Efficient and Plug-and-Play Continuous Concept Control for Image/Video Synthesis via LoRA Adapters},
+  author={Pin-Yen Chiu and I-Sheng Fang and Jun-Cheng Chen},
+  booktitle={IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            This means you are free to borrow the <a
+              href="https://github.com/nerfies/nerfies.github.io">source code</a> of this website,
+            we just ask that you link back to this page in the footer.
+            Please remember to remove the analytics code included in the header of the website which
+            you do not want on your website.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
