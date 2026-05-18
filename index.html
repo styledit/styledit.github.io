@@ -1,294 +1,1428 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="description"
-        content="StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer">
-  <meta name="keywords" content="styledit">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer</title>
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
+  <meta name="description" content="StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer">
+  <meta name="keywords" content="StyleDiT, kinship face synthesis, child face prediction, partner face prediction, diffusion transformer, StyleGAN">
+  <meta name="author" content="Pin-Yen Chiu">
+  <title>StyleDiT | Diverse Child and Partner Faces Synthesis</title>
+  <style>
+    :root {
+      --ink: #111311;
+      --muted: #5c645d;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --line: #d9ded7;
+      --teal: #1b7f7a;
+      --coral: #d65f47;
+      --gold: #bd8c2e;
+      --leaf: #486b40;
+      --blue: #396c96;
+      --shadow: 0 20px 50px rgba(31, 43, 32, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
-    gtag('js', new Date());
+    * {
+      box-sizing: border-box;
+    }
 
-    gtag('config', 'G-PYVRSFMDRL');
-  </script>
+    html {
+      scroll-behavior: smooth;
+    }
 
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+    }
 
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="./static/css/interactive-slider.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="icon" href="./static/images/favicon.svg">
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
-  <script src="./static/js/interactive-slider.js"></script>
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(17, 19, 17, 0.08);
+      background: rgba(251, 250, 246, 0.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(1160px, calc(100% - 36px));
+      min-height: 64px;
+      margin: 0 auto;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background:
+        linear-gradient(90deg, transparent 47%, var(--ink) 47% 53%, transparent 53%),
+        linear-gradient(120deg, var(--coral), var(--gold) 48%, var(--teal));
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 650;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      background: rgba(27, 127, 122, 0.1);
+    }
+
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+      background: #111311;
+      color: #fff;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(17, 19, 17, 0.34), rgba(17, 19, 17, 0.88)),
+        url("./static/images/teaser-child-partner.png") center / cover no-repeat;
+      transform: scale(1.03);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 22vh;
+      background: linear-gradient(0deg, rgba(17, 19, 17, 0.9), transparent);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 92px 0 56px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      width: fit-content;
+      min-height: 34px;
+      margin-bottom: 22px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 1040px;
+      margin: 0;
+      font-size: clamp(2.55rem, 6vw, 5.8rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 820px;
+      margin: 24px 0 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: clamp(1.05rem, 2vw, 1.34rem);
+      line-height: 1.55;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 650;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.09);
+      white-space: nowrap;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.primary {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .button.secondary {
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .section {
+      padding: 82px 0;
+    }
+
+    .section.compact {
+      padding-top: 28px;
+    }
+
+    .section.band {
+      background: #eef3ef;
+      border-block: 1px solid var(--line);
+    }
+
+    .wrap {
+      width: min(1160px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+
+    .demo-wrap {
+      width: min(1320px, calc(100% - 36px));
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+
+    .kicker {
+      margin: 0 0 10px;
+      color: var(--teal);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 3vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.06rem;
+      line-height: 1.7;
+    }
+
+    .authors {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      margin: 0 auto;
+      max-width: 940px;
+      font-size: 1.02rem;
+      font-weight: 720;
+    }
+
+    .authors a,
+    .authors span {
+      color: var(--teal);
+    }
+
+    .authors a {
+      border-bottom: 1px solid rgba(27, 127, 122, 0.28);
+    }
+
+    .affiliation {
+      margin: 18px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .note {
+      margin: 8px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 30px;
+    }
+
+    .feature {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(31, 43, 32, 0.05);
+    }
+
+    .feature .stripe {
+      width: 46px;
+      height: 4px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .feature:nth-child(2) .stripe {
+      background: var(--coral);
+    }
+
+    .feature:nth-child(3) .stripe {
+      background: var(--gold);
+    }
+
+    .feature p {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    .figure {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .figure img {
+      width: 100%;
+      background: #fff;
+    }
+
+    .figure figcaption {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .method-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+    }
+
+    .method-points {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .point {
+      min-height: 150px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 18px;
+    }
+
+    .point strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 0.98rem;
+    }
+
+    .point span {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .demo-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .demo-controls,
+    .demo-output {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .demo-controls {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr) minmax(150px, 0.45fr) minmax(220px, 0.6fr);
+      gap: 14px;
+      align-items: start;
+      padding: 14px;
+    }
+
+    .control-block + .control-block {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .age-value {
+      color: var(--teal);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .parent-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .parent-option {
+      position: relative;
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f7f8f4;
+      padding: 8px;
+      cursor: pointer;
+      transition: border 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .parent-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .parent-option:has(input:checked) {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(27, 127, 122, 0.14);
+    }
+
+    .parent-option:hover {
+      transform: translateY(-1px);
+    }
+
+    .parent-thumb,
+    .child-thumb {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 6px;
+      background:
+        linear-gradient(135deg, rgba(27, 127, 122, 0.22), rgba(214, 95, 71, 0.16)),
+        #e9ede8;
+      color: rgba(17, 19, 17, 0.62);
+      font-weight: 900;
+      aspect-ratio: 1;
+    }
+
+    .thumb-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .thumb-placeholder[hidden] {
+      display: none;
+    }
+
+    .parent-thumb img,
+    .child-thumb img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .parent-thumb img[hidden],
+    .child-thumb img[hidden] {
+      display: none;
+    }
+
+    .parent-label {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 750;
+      text-align: left;
+    }
+
+    .parent-option .parent-thumb {
+      width: 84px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .segmented button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f7f8f4;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .age-slider {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    .demo-output {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .selected-family {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-right: 1px solid var(--line);
+      background: #f5f7f3;
+    }
+
+    .selected-slot {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .selected-slot:last-child {
+      border-bottom: 0;
+    }
+
+    .slot-caption {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .slot-value {
+      font-size: 1rem;
+      font-weight: 850;
+    }
+
+    .child-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 12px;
+      align-content: start;
+    }
+
+    .child-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .child-thumb {
+      border-radius: 0;
+    }
+
+    .child-meta {
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .child-meta strong {
+      font-size: 0.86rem;
+    }
+
+    .child-meta span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .partner-demo {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.38fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 28px;
+    }
+
+    .partner-demo-copy {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .partner-demo-copy h3 {
+      font-size: 1.35rem;
+    }
+
+    .partner-demo-copy p {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .partner-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .partner-tags span {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--leaf);
+      background: #f5f7f3;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .result-stack {
+      display: grid;
+      gap: 42px;
+    }
+
+    .result-block {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.34fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .result-copy p {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .result-copy h3 {
+      font-size: clamp(1.35rem, 2vw, 1.9rem);
+    }
+
+    .result-figures {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .result-figures.single {
+      grid-template-columns: 1fr;
+    }
+
+    .result-figures .wide {
+      grid-column: 1 / -1;
+    }
+
+    .citation {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #101310;
+      color: #f8f6ed;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    pre {
+      margin: 0;
+      padding: 22px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .footer {
+      padding: 42px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 920px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+        gap: 12px;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .section-head,
+      .partner-demo,
+      .result-block,
+      .result-figures {
+        grid-template-columns: 1fr;
+      }
+
+      .demo-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-grid,
+      .method-points {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .demo-output {
+        grid-template-columns: 1fr;
+      }
+
+      .selected-family {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .selected-slot {
+        border-right: 1px solid var(--line);
+        border-bottom: 0;
+      }
+
+      .selected-slot:last-child {
+        border-right: 0;
+      }
+
+      .child-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap,
+      .demo-wrap,
+      .nav,
+      .hero-inner {
+        width: min(100% - 24px, 1160px);
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .nav-links a {
+        padding: 0 8px;
+      }
+
+      .hero-inner {
+        padding: 78px 0 38px;
+      }
+
+      .section {
+        padding: 58px 0;
+      }
+
+      .feature-grid,
+      .method-points,
+      .demo-controls,
+      .selected-family {
+        grid-template-columns: 1fr;
+      }
+
+      .selected-slot {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .selected-slot:last-child {
+        border-bottom: 0;
+      }
+
+      .child-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .parent-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 14vw, 4rem);
+      }
+    }
+  </style>
 </head>
 <body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>StyleDiT</span>
+      </a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#demo">Demo</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+    </nav>
+  </header>
 
-<section class="hero">
-  <div class="hero-body">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer</h1>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              <a href="https://itsnickchiu.github.io">Pin-Yen Chiu</a>,</span>
-            <span class="author-block">
-              <a href="https://jaywu109.github.io/">Dai-Jie Wu</a>,</span>
-            <span class="author-block">
-              <a href="#">Po-Hsun Chu</a>,</span>
-            <span class="author-block">
-              <a href="#">Chia-Hsuan Hsu</a>,</span>
-            <span class="author-block">
-              <a href="#">Hsiang-Chen Chiu</a>,</span>
-            <span class="author-block">
-              <a href="https://tom.ky/">Chih-Yu Wang</a>,</span>
-            <span class="author-block">
-              <a href="https://homepage.citi.sinica.edu.tw/pages/pullpull/index_en.html">Jun-Cheng Chen</a>
-            </span>
+  <main>
+    <section class="hero" aria-label="StyleDiT project hero">
+      <div class="hero-inner">
+        <div class="eyebrow">FG 2026 Oral Presentation</div>
+        <h1>StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer</h1>
+        <p class="subtitle">
+          A unified kinship face synthesis framework for generating diverse, high-fidelity child and partner faces with controllable age, gender, and relational resemblance.
+        </p>
+        <div class="hero-meta">
+          <span class="pill">StyleGAN S-space</span>
+          <span class="pill">Diffusion Transformer</span>
+          <span class="pill">Relational Trait Guidance</span>
+        </div>
+        <div class="hero-actions">
+          <a class="button primary" href="./static/026.pdf">Paper PDF</a>
+          <a class="button secondary" href="https://arxiv.org/abs/2412.10785">arXiv</a>
+          <a class="button secondary" href="https://github.com/aiiu-lab/StyleDiT">Code</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" aria-label="Publication information">
+      <div class="wrap">
+        <div class="authors">
+          <a href="https://itsnickchiu.github.io">Pin-Yen Chiu*</a>
+          <a href="https://jaywu109.github.io/">Dai-Jie Wu*</a>
+          <span>Po-Hsun Chu</span>
+          <span>Chia-Hsuan Hsu</span>
+          <span>Hsiang-Chen Chiu</span>
+          <a href="https://tom.ky/">Chih-Yu Wang</a>
+          <a href="https://homepage.citi.sinica.edu.tw/pages/pullpull/index_en.html">Jun-Cheng Chen</a>
+        </div>
+        <p class="affiliation">Research Center for Information Technology Innovation, Academia Sinica</p>
+        <p class="note">* Equal contribution</p>
+      </div>
+    </section>
+
+    <section class="section band" id="abstract">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Abstract</p>
+            <h2>Modeling kinship as a controllable latent distribution.</h2>
           </div>
+          <p class="lead">
+            StyleDiT combines a diffusion transformer with StyleGAN's style latent space to sample kinship-aware face latents from two conditioning images. The framework handles both child prediction from parents and partner prediction from a child-parent pair, while preserving fine-grained controls over age and gender. Relational Trait Guidance gives independent control over each conditioning face, improving the balance between diversity and fidelity.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="stripe"></div>
+            <h3>Unified Tasks</h3>
+            <p>One framework supports child synthesis from father-mother pairs and partner synthesis from a child and one parent.</p>
+          </article>
+          <article class="feature">
+            <div class="stripe"></div>
+            <h3>Diverse Samples</h3>
+            <p>Sampling in StyleGAN S-space with a diffusion prior produces multiple plausible outcomes from the same kinship conditions.</p>
+          </article>
+          <article class="feature">
+            <div class="stripe"></div>
+            <h3>Attribute Control</h3>
+            <p>Age, gender, and parent-specific resemblance can be adjusted while keeping high visual fidelity from the StyleGAN generator.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">Research Center for Information Technology Innovation, Academia Sinica</span>
+    <section class="section" id="demo">
+      <div class="wrap demo-wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Interactive Browser</p>
+            <h2>Diverse generated children from selected parent pairs.</h2>
           </div>
+          <p class="lead">
+            The interface is ready for the offline generated assets: two fathers, two mothers, gender tabs, an age slider, and four stochastic child predictions for each condition.
+          </p>
+        </div>
 
-          <div  class="is-size-5 publication-authors">
-            <span class="author-block"><b>FG 2026</b></span>
-          </div>
-
-          <div class="column has-text-centered">
-            <div class="publication-links">
-              <!-- PDF Link. -->
-              <span class="link-block">
-                <a href="https://arxiv.org/pdf/2412.10785"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fas fa-file-pdf"></i>
-                  </span>
-                  <span>Paper</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://arxiv.org/abs/2412.10785"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="ai ai-arxiv"></i>
-                  </span>
-                  <span>arXiv</span>
-                </a>
-              </span>
-              <!-- Video Link. -->
-              <!-- <span class="link-block">
-                <a href=""
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fab fa-youtube"></i>
-                  </span>
-                  <span>Video</span>
-                </a>
-              </span> -->
-              <!-- Code Link. -->
-              <span class="link-block">
-                <a href="https://github.com/aiiu-lab/StyleDiT"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fab fa-github"></i>
-                  </span>
-                  <span>Code</span>
-                  </a>
-              </span>
+        <div class="demo-shell" data-demo>
+          <aside class="demo-controls" aria-label="Child face controls">
+            <div class="control-block">
+              <div class="control-label">Father</div>
+              <div class="parent-list" id="fatherOptions"></div>
             </div>
+            <div class="control-block">
+              <div class="control-label">Mother</div>
+              <div class="parent-list" id="motherOptions"></div>
+            </div>
+            <div class="control-block">
+              <div class="control-label">Gender</div>
+              <div class="segmented" role="group" aria-label="Generated child gender">
+                <button type="button" data-gender="daughter" aria-pressed="true">Daughter</button>
+                <button type="button" data-gender="son" aria-pressed="false">Son</button>
+              </div>
+            </div>
+            <div class="control-block">
+              <label class="control-label" for="ageSlider">
+                Age
+                <span class="age-value" id="ageValue">12 years</span>
+              </label>
+              <input class="age-slider" id="ageSlider" type="range" min="5" max="95" value="15" step="10">
+            </div>
+          </aside>
 
-          </div>
+          <section class="demo-output" aria-label="Generated children">
+            <div class="selected-family">
+              <div class="selected-slot">
+                <span class="slot-caption">Father</span>
+                <span class="slot-value" id="selectedFather">Father A</span>
+              </div>
+              <div class="selected-slot">
+                <span class="slot-caption">Mother</span>
+                <span class="slot-value" id="selectedMother">Mother A</span>
+              </div>
+              <div class="selected-slot">
+                <span class="slot-caption">Condition</span>
+                <span class="slot-value" id="selectedCondition">Daughter, 12 years</span>
+              </div>
+            </div>
+            <div class="child-grid" id="childGrid"></div>
+          </section>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- Interactive Slider Gallery Section -->
-<!-- <section class="interactive-slider-section">
-  <div class="container">
-    <div id="interactiveSliderGallery"></div>
-  </div>
-</section> -->
-
-<br><br>
-
-<!-- Teaser -->
-<section class="hero teaser">
-  <div class="container is-max-desktop">
-    <div class="hero-body">
-      <div>
-				<img src='static/images/teaser.jpg'>
-			</div>
-      <!-- <h2 class="subtitle has-text-centered">
-        <span class="dnerf">Text Slider</span> is a training-efficient method for continuous concept control that generalizes across diverse image and video synthesis frameworks without retraining, while greatly reducing training time and GPU memory usage, underscoring its lightweight and efficient design.
-      </h2> -->
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <!-- Abstract. -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <p>
-            Kinship face synthesis is challenging due to the scarcity and low quality of available kinship data. 
-            Existing methods struggle to balance diversity and fidelity of generated faces while precisely controlling facial attributes such as age and gender. 
-            To address these issues, we propose the Style Latent Diffusion Transformer (StyleDiT), a novel framework that integrates the strengths of StyleGAN with the diffusion model to generate diverse and high-quality kinship faces. 
-            Our conditional diffusion model mainly focuses on modeling the complex kinship distribution to allow sampling a StyleGAN latent aligned with the kinship relationship of conditioning images. 
-            The final face is then synthesized through the pretrained StyleGAN generator. 
-            The design not only significantly reduces the training complexity but also guarantees the generation diversity and quality. 
-            To further enhance control, we introduce Relational Trait Guidance (RTG), which enables independent modulation of parental influence and fine-grained trade-offs between diversity and fidelity. 
-            Meanwhile, our framework also provides precise attribute control by leveraging the rich facial priors of StyleGAN. 
-            Furthermore, we extend the application to an insufficiently explored domain: partner face prediction, using a child’s image and one parent’s image within the same framework. 
-            Extensive experiments demonstrate that our StyleDiT striking the best balance between generating diverse and high-fidelity kinship faces over existing baseline methods.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- method -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Method</h2>
-        <h2 class="title is-4">Overview of the Proposed Text Slider</h2>
-
-        <p>
-          Text Slider injects and fine-tunes the low-rank parameters ∆θ within the pre-trained text encoder τθ(·) of a text-guided diffusion model using contrastive prompts 
-          (e.g., c_t: person, c_+: old person, and c_-: young person) derived from concept representations. 
-          This enables continuous control over visual attributes across diverse model architectures, supporting both image and video synthesis tasks.
-        </p>
-        <br>
-        <img src='./static/images/system-diagram.jpg' width="600" height="600">
-      </div>
-    </div>
-
-    <!-- Experiments -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Experiments</h2>
-        <h2 class="title is-4">Results on Text-to-Image Generation</h2>
-        <p>
-          Combining <a href="https://arxiv.org/abs/2307.01952">SD-XL</a> with Text Slider enables continuous attribute manipulation across diverse object categories, with controllable attribute intensity achieved by simply adjusting the inference-time scale.
-        </p>
-        <img width="100%", src='static/images/t2i.jpg'>
-
-        <br><br>
-        <h2 class="title is-4">Results on Text-to-Video Generation</h2>
-        <p>
-          Integrating <a href="https://animatediff.github.io/">AnimateDiff</a> with Text Slider enables fine-grained and continuous attribute control across diverse object categories, such as person, hair, car, style, and scene, while preserving structural consistency throughout the video. For each video, representative frames are sampled to illustrate the gradual progression of attribute intensity over time.
-        </p>
-        <img width="100%", src='static/images/t2v.jpg'>
-
-        <br><br>
-        <h2 class="title is-4">Results on Slider Composition</h2>
-        <p>
-          We demonstrate the composability of Text Slider in both text-to-image (left) and text-to-video (right) generation by sequentially manipulating different attributes. 
-          The proposed approach preserves structural consistency while enabling fine-grained control over the target concepts at each editing stage.
-        </p>
-        <img width="100%", src='static/images/compose.jpg'>
-
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<section class="section">
-  <div class="container is-max-desktop">
-
-    <div class="columns is-centered">
-
-      <!-- flux-sd3 -->
-      <div class="column">
-        <div class="content">
-          <h2 class="title is-3">Zero-shot Generalization to FLUX and SD-3</h2>
-          <p>
-            Text Slider can be directly applied to transformer-based diffusion models such as <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell">FLUX.1-schnell</a> and <a href="https://huggingface.co/stabilityai/stable-diffusion-3.5-medium">SD-3</a> without retraining, further demonstrating the strong generalizability of our method.
-          </p>
-          <img width="100%", src='static/images/flux-sd3.jpg'>
-        </div>
-      </div>
-
-      <!-- real image editing -->
-      <div class="column">
-        <h2 class="title is-3">Real Image Editing</h2>
-        <div class="columns is-centered">
-          <div class="column content">
+        <div class="partner-demo" aria-label="Partner face synthesis demo">
+          <div class="partner-demo-copy">
+            <p class="kicker">Partner Synthesis</p>
+            <h3>Predicting the missing parent from a child-parent pair.</h3>
             <p>
-              By inverting real images with <a href="https://garibida.github.io/ReNoise-Inversion/">ReNoise</a> and applying our method, we achieve fine-grained attribute control on real images.
+              Figure 7 demonstrates the second task in StyleDiT: given a child and one known parent, the same framework synthesizes diverse candidate partners while preserving plausible family traits.
             </p>
-            <img width="100%", src='static/images/real-image-edit.jpg'>
+            <div class="partner-tags" aria-label="Partner synthesis input modes">
+              <span>Child + mother -> father</span>
+              <span>Child + father -> mother</span>
+            </div>
           </div>
-
+          <figure class="figure">
+            <img src="./static/images/partner-demo.png" alt="Partner face synthesis examples from Figure 7">
+            <figcaption>Partner face synthesis from Figure 7, including comparison with ParentGAN and diverse stochastic predictions.</figcaption>
+          </figure>
         </div>
       </div>
-    </div>
+    </section>
 
-  </div>
-</section>
+    <section class="section band" id="method">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Method</p>
+            <h2>Style latents, transformer denoising, and RTG.</h2>
+          </div>
+          <p class="lead">
+            Input faces are encoded into StyleGAN style latents. StyleDiT denoises a sampled latent conditioned on both inputs, then StyleGAN2 decodes the result. Relational Trait Guidance extends classifier-free guidance to independently tune the influence of each condition.
+          </p>
+        </div>
+        <div class="method-layout">
+          <figure class="figure">
+            <img src="./static/images/framework-overview.png" alt="Overview diagram of the StyleDiT pipeline, diffusion process, denoising transformer, and tokenizer">
+            <figcaption>StyleDiT encodes input faces, samples a kinship-aware StyleGAN S-space latent with a diffusion transformer, and decodes the output through frozen StyleGAN2.</figcaption>
+          </figure>
+          <div class="method-points">
+            <div class="point">
+              <strong>Image Encoder</strong>
+              <span>Maps input faces into style latents used as parent or child-partner conditions.</span>
+            </div>
+            <div class="point">
+              <strong>StyleDiT Prior</strong>
+              <span>Models the complex distribution of kinship relationships in 9,088-dimensional S-space.</span>
+            </div>
+            <div class="point">
+              <strong>RTG</strong>
+              <span>Weights each relational condition independently during inference for controllable resemblance.</span>
+            </div>
+            <div class="point">
+              <strong>StyleGAN2</strong>
+              <span>Decodes predicted latents into high-resolution faces while preserving attribute controls.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <section class="section" id="results">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Results</p>
+            <h2>Controllability, baselines, and data limits.</h2>
+          </div>
+          <p class="lead">
+            We highlight the experiments most tied to StyleDiT's contributions: Relational Trait Guidance, qualitative child synthesis against prior baselines, and the limitation of relying on scarce real kinship data.
+          </p>
+        </div>
+        <div class="result-stack">
+          <article class="result-block">
+            <div class="result-copy">
+              <p class="kicker">Relational Trait Guidance</p>
+              <h3>RTG exposes a direct diversity and resemblance control.</h3>
+              <p>
+                Varying father and mother guidance scales shifts the generated child toward the selected condition. The ablation also shows that RTG notably improves diversity while preserving competitive identity similarity.
+              </p>
+            </div>
+            <div class="result-figures">
+              <figure class="figure wide">
+                <img src="./static/images/rtg-scale.png" alt="Child faces generated under different father and mother RTG guidance scales">
+                <figcaption>Changing parent-specific RTG scales controls resemblance during inference.</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="./static/images/diversity-comparison.png" alt="Diversity comparison between StyleDiT with RTG, without RTG, and baseline methods">
+                <figcaption>RTG increases diversity among generated children from the same parent pair.</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="./static/images/rtg-ablation-table.png" alt="Ablation table for diffusion process and RTG">
+                <figcaption>Diffusion and RTG improve diversity while preserving competitive identity similarity.</figcaption>
+              </figure>
+            </div>
+          </article>
 
-<section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@inproceedings{chiu2026textslider,
-  title={Text Slider: Efficient and Plug-and-Play Continuous Concept Control for Image/Video Synthesis via LoRA Adapters},
-  author={Pin-Yen Chiu and I-Sheng Fang and Jun-Cheng Chen},
-  booktitle={IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+          <article class="result-block">
+            <div class="result-copy">
+              <p class="kicker">Child Prediction</p>
+              <h3>Qualitative comparison against child face generation baselines.</h3>
+              <p>
+                Compared with StyleGene, ChildNet, KinStyle, ChildPredictor, and FreeMorph, StyleDiT better balances diversity, visual quality, parental traits, and explicit age/gender control.
+              </p>
+            </div>
+            <div class="result-figures single">
+              <figure class="figure">
+                <img src="./static/images/child-results.png" alt="Qualitative comparison of synthesized child faces on FIW and TSKinFace">
+                <figcaption>Qualitative comparison on FIW and TSKinFace across multiple child face synthesis baselines.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="result-block">
+            <div class="result-copy">
+              <p class="kicker">Real Data Ablation</p>
+              <h3>Existing real kinship data is not enough by itself.</h3>
+              <p>
+                Training with synthetic plus real data, fine-tuning on real data, or using real data only did not improve overall identity similarity. This supports the paper's observation that current real kinship datasets remain limited in quantity and quality.
+              </p>
+            </div>
+            <div class="result-figures">
+              <figure class="figure">
+                <img src="./static/images/real-data-comparison.png" alt="Qualitative comparison of using synthetic-only, synthetic plus real, real fine-tuning, and real-only training">
+                <figcaption>Real-data variants can capture coarse facial contours but are less stable than the default synthetic-only setup.</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="./static/images/real-data-table.png" alt="Identity similarity comparison for using real data configurations">
+                <figcaption>Identity similarity drops under the real-data variants across FIW, TSKinFace, and FF-Database.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="bibtex">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Citation</p>
+            <h2>BibTeX</h2>
+          </div>
+          <p class="lead">Accepted to the 2026 IEEE International Conference on Automatic Face and Gesture Recognition as an oral presentation.</p>
+        </div>
+        <div class="citation">
+<pre><code>@inproceedings{chiu2026styledit,
+  title={StyleDiT: A Unified Framework for Diverse Child and Partner Faces Synthesis with Style Latent Diffusion Transformer},
+  author={Chiu, Pin-Yen and Wu, Dai-Jie and Chu, Po-Hsun and Hsu, Chia-Hsuan and Chiu, Hsiang-Chen and Wang, Chih-Yu and Chen, Jun-Cheng},
+  booktitle={2026 IEEE International Conference on Automatic Face and Gesture Recognition (FG)},
   year={2026}
 }</code></pre>
-  </div>
-</section>
-
-
-<footer class="footer">
-  <div class="container">
-    <div class="columns is-centered">
-      <div class="column is-8">
-        <div class="content">
-          <p>
-            This website is licensed under a <a rel="license"
-                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>.
-          </p>
-          <p>
-            This means you are free to borrow the <a
-              href="https://github.com/nerfies/nerfies.github.io">source code</a> of this website,
-            we just ask that you link back to this page in the footer.
-            Please remember to remove the analytics code included in the header of the website which
-            you do not want on your website.
-          </p>
         </div>
       </div>
-    </div>
-  </div>
-</footer>
+    </section>
+  </main>
 
+  <footer class="footer">
+    <div class="wrap">
+      <p>StyleDiT project page. Built for FG 2026 oral presentation materials.</p>
+    </div>
+  </footer>
+
+  <script>
+    const demoConfig = {
+      parents: {
+        fathers: [
+          { id: "father-1", label: "Father A", src: "./static/images/demo/parents/father-1.png", initials: "F1" },
+          { id: "father-2", label: "Father B", src: "./static/images/demo/parents/father-2.png", initials: "F2" }
+        ],
+        mothers: [
+          { id: "mother-1", label: "Mother A", src: "./static/images/demo/parents/mother-1.png", initials: "M1" },
+          { id: "mother-2", label: "Mother B", src: "./static/images/demo/parents/mother-2.png", initials: "M2" }
+        ]
+        },
+      childSets: {
+        "father-1_mother-1": {
+          basePath: "./static/images/demo/children-webp/fg-page-ffhq-12-18",
+          seeds: ["seed-1279", "seed-2517", "seed-3199", "seed-7929"],
+          genderCodes: {
+            son: 0,
+            daughter: 1
+          }
+        },
+        "father-1_mother-2": {
+          basePath: "./static/images/demo/children-webp/fg-page-ffhq-12-623",
+          seeds: ["seed-2135", "seed-5929", "seed-6274", "seed-8509"],
+          genderCodes: {
+            son: 0,
+            daughter: 1
+          }
+        },
+        "father-2_mother-1": {
+          basePath: "./static/images/demo/children-webp/fg-page-ffhq-65-18",
+          seeds: ["seed-3944", "seed-4941", "seed-5632", "seed-7084"],
+          genderCodes: {
+            son: 0,
+            daughter: 1
+          }
+        },
+        "father-2_mother-2": {
+          basePath: "./static/images/demo/children-webp/fg-page-ffhq-65-623",
+          seeds: ["seed-3046", "seed-7395", "seed-7251", "seed-6070"],
+          genderCodes: {
+            son: 0,
+            daughter: 1
+          }
+        }
+      },
+      imageExtensions: ["png", "jpg", "jpeg", "webp"],
+      samplesPerCondition: 4
+    };
+
+    const state = {
+      father: demoConfig.parents.fathers[0].id,
+      mother: demoConfig.parents.mothers[0].id,
+      gender: "daughter",
+      age: 15
+    };
+
+    const fatherOptions = document.querySelector("#fatherOptions");
+    const motherOptions = document.querySelector("#motherOptions");
+    const childGrid = document.querySelector("#childGrid");
+    const ageSlider = document.querySelector("#ageSlider");
+    const ageValue = document.querySelector("#ageValue");
+    const selectedFather = document.querySelector("#selectedFather");
+    const selectedMother = document.querySelector("#selectedMother");
+    const selectedCondition = document.querySelector("#selectedCondition");
+    const genderButtons = document.querySelectorAll("[data-gender]");
+
+    function padAge(age) {
+      return String(age).padStart(2, "0");
+    }
+
+    function parentById(type, id) {
+      return demoConfig.parents[type].find((parent) => parent.id === id);
+    }
+
+    function childSetKey() {
+      return `${state.father}_${state.mother}`;
+    }
+
+    function assetAge(age) {
+      return age - 5;
+    }
+
+    function genericChildImageBase(index) {
+      return `./static/images/demo/children/${state.father}_${state.mother}_${state.gender}_age-${padAge(state.age)}_${String(index).padStart(2, "0")}`;
+    }
+
+    function childImagePaths(index) {
+      const childSet = demoConfig.childSets[childSetKey()];
+      if (childSet) {
+        const seed = childSet.seeds[index - 1];
+        const genderCode = childSet.genderCodes[state.gender];
+        if (seed !== undefined && genderCode !== undefined) {
+          return [`${childSet.basePath}/${seed}/pred_${genderCode}_${assetAge(state.age)}.webp`];
+        }
+      }
+
+      return demoConfig.imageExtensions.map((extension) => `${genericChildImageBase(index)}.${extension}`);
+    }
+
+    function withImageFallback(image, paths, onLoad, onMissing) {
+      let pathIndex = 0;
+
+      image.hidden = false;
+      image.onload = () => {
+        if (onLoad) {
+          onLoad();
+        }
+      };
+      image.onerror = () => {
+        pathIndex += 1;
+
+        if (pathIndex >= paths.length) {
+          image.hidden = true;
+          if (onMissing) {
+            onMissing();
+          }
+          return;
+        }
+
+        image.src = paths[pathIndex];
+      };
+
+      image.src = paths[pathIndex];
+    }
+
+    function makeParentOption(parent, type) {
+      const label = document.createElement("label");
+      label.className = "parent-option";
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = type;
+      input.value = parent.id;
+      input.checked = type === "fathers" ? parent.id === state.father : parent.id === state.mother;
+      input.addEventListener("change", () => {
+        if (type === "fathers") {
+          state.father = parent.id;
+        } else {
+          state.mother = parent.id;
+        }
+        render();
+      });
+
+      const thumb = document.createElement("span");
+      thumb.className = "parent-thumb";
+
+      const placeholder = document.createElement("span");
+      placeholder.className = "thumb-placeholder";
+      placeholder.textContent = parent.initials;
+
+      const image = document.createElement("img");
+      image.alt = parent.label;
+      image.loading = "lazy";
+      withImageFallback(image, [parent.src], () => {
+        placeholder.hidden = true;
+      }, () => {
+        placeholder.hidden = false;
+      });
+
+      const text = document.createElement("span");
+      text.className = "parent-label";
+      text.textContent = parent.label;
+
+      thumb.append(placeholder, image);
+      label.append(input, thumb, text);
+      return label;
+    }
+
+    function renderParents() {
+      fatherOptions.replaceChildren(...demoConfig.parents.fathers.map((parent) => makeParentOption(parent, "fathers")));
+      motherOptions.replaceChildren(...demoConfig.parents.mothers.map((parent) => makeParentOption(parent, "mothers")));
+    }
+
+    function renderChildren() {
+      const cards = [];
+      for (let index = 1; index <= demoConfig.samplesPerCondition; index += 1) {
+        const card = document.createElement("article");
+        card.className = "child-card";
+
+        const thumb = document.createElement("div");
+        thumb.className = "child-thumb";
+
+        const placeholder = document.createElement("span");
+        placeholder.className = "thumb-placeholder";
+        placeholder.textContent = `#${String(index).padStart(2, "0")}`;
+
+        const image = document.createElement("img");
+        image.alt = `${state.gender} prediction ${index}, age ${state.age}`;
+        image.loading = "lazy";
+        withImageFallback(image, childImagePaths(index), () => {
+          placeholder.hidden = true;
+        }, () => {
+          placeholder.hidden = false;
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "child-meta";
+
+        const title = document.createElement("strong");
+        title.textContent = `${state.gender === "daughter" ? "Daughter" : "Son"} ${index}`;
+
+        const details = document.createElement("span");
+        details.textContent = `${state.age} years, ${state.father.replace("-", " ")} + ${state.mother.replace("-", " ")}`;
+
+        thumb.append(placeholder, image);
+        meta.append(title, details);
+        card.append(thumb, meta);
+        cards.push(card);
+      }
+      childGrid.replaceChildren(...cards);
+    }
+
+    function renderSummary() {
+      const father = parentById("fathers", state.father);
+      const mother = parentById("mothers", state.mother);
+      selectedFather.textContent = father.label;
+      selectedMother.textContent = mother.label;
+      selectedCondition.textContent = `${state.gender === "daughter" ? "Daughter" : "Son"}, ${state.age} years`;
+      ageValue.textContent = `${state.age} years`;
+      genderButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.gender === state.gender));
+      });
+    }
+
+    function render() {
+      renderSummary();
+      renderChildren();
+    }
+
+    genderButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        state.gender = button.dataset.gender;
+        render();
+      });
+    });
+
+    ageSlider.addEventListener("input", (event) => {
+      state.age = Number(event.target.value);
+      render();
+    });
+
+    renderParents();
+    render();
+  </script>
 </body>
 </html>

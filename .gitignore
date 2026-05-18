@@ -9,6 +9,9 @@ __pycache__/
 # Mac
 .DS_Store
 
+# Original high-resolution demo child PNGs are kept locally only.
+static/images/demo/children/
+
 # Distribution / packaging
 .Python
 build/
